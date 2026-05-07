@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BaseStack · GitHub Setup Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #f97316;
+    --accent2: #38bdf8;
+    --accent3: #a78bfa;
+    --green: #34d399;
+    --red: #f87171;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --mono: 'JetBrains Mono', monospace;
+    --display: 'Syne', sans-serif;
+    --body: 'Inter', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── Noise texture overlay ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    position: relative;
+    background: linear-gradient(135deg, #0a0e17 0%, #0f1a2e 50%, #0a1628 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 70px 24px 60px;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -120px; right: -80px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(249,115,22,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(249,115,22,0.12);
+    border: 1px solid rgba(249,115,22,0.3);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 4px;
+    margin-bottom: 22px;
+  }
+  .badge .dot { width:7px; height:7px; border-radius:50%; background:var(--accent); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 18px;
+  }
+  h1 span { color: var(--accent); }
+
+  .hero-sub {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 580px;
+    margin-bottom: 32px;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .hero-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .hero-meta-item svg { color: var(--accent2); }
+
+  /* ── TOC ── */
+  .toc-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    overflow-x: auto;
+  }
+  .toc-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0;
+    white-space: nowrap;
+  }
+  .toc-inner a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    font-family: var(--mono);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 13px 16px;
+    border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .toc-inner a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── Layout ── */
+  .main { max-width: 860px; margin: 0 auto; padding: 48px 24px 80px; }
+
+  /* ── Sections ── */
+  .section {
+    margin-bottom: 64px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(249,115,22,0.1);
+    border: 1px solid rgba(249,115,22,0.25);
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.08em;
+  }
+  .section h2 {
+    font-family: var(--display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--accent);
+    border-radius: 10px 0 0 10px;
+  }
+  .card.blue::before { background: var(--accent2); }
+  .card.purple::before { background: var(--accent3); }
+  .card.green::before { background: var(--green); }
+  .card.red::before { background: var(--red); }
+
+  .card h3 {
+    font-family: var(--display);
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h3 .icon { font-size: 1.1rem; }
+  .card p { color: #94a3b8; font-size: 14px; }
+
+  /* ── Step boxes ── */
+  .steps { display: flex; flex-direction: column; gap: 16px; }
+  .step {
+    display: flex;
+    gap: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    position: relative;
+  }
+  .step-num {
+    flex-shrink: 0;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: rgba(249,115,22,0.15);
+    border: 1.5px solid rgba(249,115,22,0.4);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-content h4 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .step-content p, .step-content li {
+    color: #94a3b8;
+    font-size: 14px;
+  }
+  .step-content ul { padding-left: 18px; margin-top: 6px; }
+  .step-content li { margin-bottom: 4px; }
+  .step-content a { color: var(--accent2); text-decoration: none; }
+  .step-content a:hover { text-decoration: underline; }
+
+  /* ── Code blocks ── */
+  .code-block {
+    background: #060b14;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 14px 0;
+    overflow: hidden;
+  }
+  .code-header {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .code-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .code-dots { display: flex; gap: 6px; }
+  .code-dots span {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .code-dots span:nth-child(1) { background: #f87171; }
+  .code-dots span:nth-child(2) { background: #fbbf24; }
+  .code-dots span:nth-child(3) { background: #34d399; }
+
+  pre {
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.7;
+    color: #c9d8f0;
+  }
+  .cmd { color: #38bdf8; }
+  .cmt { color: #475569; font-style: italic; }
+  .str { color: #86efac; }
+  .kw  { color: #f97316; }
+  .out { color: #94a3b8; }
+
+  /* ── Inline code ── */
+  code {
+    font-family: var(--mono);
+    background: rgba(56,189,248,0.08);
+    border: 1px solid rgba(56,189,248,0.15);
+    color: var(--accent2);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 12.5px;
+  }
+
+  /* ── Info / warning boxes ── */
+  .callout {
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    display: flex;
+    gap: 14px;
+    font-size: 14px;
+  }
+  .callout.info { background: rgba(56,189,248,0.07); border: 1px solid rgba(56,189,248,0.2); }
+  .callout.warn { background: rgba(251,191,36,0.07); border: 1px solid rgba(251,191,36,0.2); }
+  .callout.tip  { background: rgba(52,211,153,0.07); border: 1px solid rgba(52,211,153,0.2); }
+  .callout-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+  .callout.info .callout-icon { color: var(--accent2); }
+  .callout.warn .callout-icon { color: #fbbf24; }
+  .callout.tip  .callout-icon { color: var(--green); }
+  .callout-body { color: #94a3b8; }
+  .callout-body strong { color: var(--text); }
+
+  /* ── Grid ── */
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+
+  /* ── Table ── */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin: 16px 0;
+  }
+  th {
+    text-align: left;
+    padding: 10px 16px;
+    background: var(--surface2);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+    color: #94a3b8;
+    vertical-align: top;
+  }
+  td:first-child { color: var(--accent2); font-family: var(--mono); font-size: 12.5px; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ── Checklist ── */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+    font-size: 14px;
+    color: #94a3b8;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .check-box {
+    width: 20px; height: 20px; flex-shrink: 0;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1px;
+    color: var(--green);
+    font-size: 11px;
+  }
+
+  /* ── Workflow diagram ── */
+  .workflow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin: 20px 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    overflow: hidden;
+  }
+  .wf-node {
+    flex: 1;
+    min-width: 100px;
+    text-align: center;
+    padding: 12px 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+    position: relative;
+  }
+  .wf-node .wf-icon { font-size: 1.3rem; display: block; margin-bottom: 5px; }
+  .wf-node.active { background: rgba(249,115,22,0.1); border-color: rgba(249,115,22,0.3); color: var(--accent); }
+  .wf-arrow {
+    color: var(--muted);
+    font-size: 18px;
+    padding: 0 6px;
+    flex-shrink: 0;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    font-family: var(--mono);
+  }
+  .footer span { color: var(--accent); }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .toc-inner a { font-size: 11px; padding: 12px 10px; }
+    .workflow { gap: 8px; }
+    .wf-arrow { display: none; }
+  }
+
+  /* ── Print ── */
+  @media print {
+    .toc-bar { position: static; }
+    body { background: #fff; color: #111; }
+    .code-block { border: 1px solid #ccc; }
+    pre { color: #111; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ HERO ══════════════ -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="badge"><span class="dot"></span>BaseStack AWS Cloud Accelerator</div>
+    <h1>GitHub Setup Guide<br><span>for BaseStack Students</span></h1>
+    <p class="hero-sub">Everything you need to create your GitHub account, set up Git, and start documenting your AWS labs like a professional cloud engineer.</p>
+    <div class="hero-meta">
+      <span class="hero-meta-item">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        ~30 min to complete
+      </span>
+      <span class="hero-meta-item">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Beginner-friendly
+      </span>
+      <span class="hero-meta-item">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        All operating systems
+      </span>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════ STICKY TOC ══════════════ -->
+<nav class="toc-bar">
+  <div class="toc-inner">
+    <a href="#what-is-github">01 · What is GitHub?</a>
+    <a href="#create-account">02 · Create Account</a>
+    <a href="#install-git">03 · Install Git</a>
+    <a href="#configure-git">04 · Configure Git</a>
+    <a href="#create-repo">05 · Create Repo</a>
+    <a href="#git-workflow">06 · Git Workflow</a>
+    <a href="#lab-docs">07 · Document Labs</a>
+    <a href="#best-practices">08 · Best Practices</a>
+    <a href="#checklist">09 · Checklist</a>
+  </div>
+</nav>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main class="main">
+
+  <!-- ─── SECTION 1: What is GitHub ─── -->
+  <section class="section" id="what-is-github">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2>What is Git &amp; GitHub?</h2>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="icon">🌳</span> Git</h3>
+        <p>Git is a <strong>version control system</strong> that lives on your computer. It tracks every change you make to your files, so you can go back in time if something breaks. Think of it as an "unlimited undo" for your projects.</p>
+      </div>
+      <div class="card blue">
+        <h3><span class="icon">🐙</span> GitHub</h3>
+        <p>GitHub is a <strong>cloud platform</strong> that hosts your Git projects online. It's like Google Drive but built for code and technical documentation. It's where employers and recruiters look to assess your skills.</p>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body"><strong>Why does this matter for BaseStack?</strong> Every AWS lab you complete is proof of your skills. Documenting your labs on GitHub creates a portfolio that shows recruiters and hiring managers exactly what you've done — it's your technical résumé.</div>
+    </div>
+
+    <div class="card purple">
+      <h3><span class="icon">🎯</span> What you'll use GitHub for in this course</h3>
+      <p>As a BaseStack student you'll use GitHub to: store lab write-ups and architecture screenshots, track your progress across all 8 weeks, share your work with instructors and teammates, and build a public portfolio of AWS projects that recruiters can review.</p>
+    </div>
+  </section>
+
+  <!-- ─── SECTION 2: Create Account ─── -->
+  <section class="section" id="create-account">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2>Create Your GitHub Account</h2>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Go to GitHub.com</h4>
+          <p>Open your browser and navigate to <a href="https://github.com" target="_blank">github.com</a>. Click the big green <strong>"Sign up"</strong> button on the homepage.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Enter your details</h4>
+          <p>Fill in your email address, a strong password, and most importantly — choose a good username. Your username will be part of your public profile URL.</p>
+          <div class="callout tip" style="margin-top:10px;">
+            <span class="callout-icon">✅</span>
+            <div class="callout-body">
+              <strong>Username tips:</strong> Use your real name or a professional variation. Good: <code>john-okafor</code> or <code>johnokafor-dev</code>. Avoid: <code>coolboy2004</code> or <code>xXxhacker123</code>. Your username will appear on your portfolio and resume.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Verify your email</h4>
+          <p>GitHub will send a verification email. Open it and click the confirmation link. You cannot push code without a verified email.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Set up your profile (optional but important)</h4>
+          <p>Go to <strong>Settings → Profile</strong> and add:</p>
+          <ul>
+            <li>A clear profile photo (your face, not a cartoon)</li>
+            <li>Your full name</li>
+            <li>A short bio: <em>"AWS Cloud Accelerator student | BaseStack Cohort 1"</em></li>
+            <li>Your location (e.g., Lagos, Nigeria)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h4>Choose your plan</h4>
+          <p>Select the <strong>Free plan</strong>. It gives you unlimited public and private repositories. You do not need to pay for anything as a student.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SECTION 3: Install Git ─── -->
+  <section class="section" id="install-git">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2>Install Git on Your Computer</h2>
+    </div>
+
+    <p style="color:#94a3b8; margin-bottom:24px;">Git is the software that runs locally on your machine. GitHub is the cloud service. You need both. Follow the instructions for your operating system below.</p>
+
+    <div class="card">
+      <h3><span class="icon">🪟</span> Windows</h3>
+      <div class="steps" style="margin-top:12px;">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>Download Git for Windows</h4>
+            <p>Visit <a href="https://git-scm.com/download/win" target="_blank">git-scm.com/download/win</a> and the download will start automatically.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>Run the installer</h4>
+            <p>Open the downloaded <code>.exe</code> file. Keep all default settings throughout the installer — just click <strong>Next</strong> on every screen. This installs Git Bash and Git CMD.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>Verify the installation</h4>
+            <p>Open <strong>Git Bash</strong> (search for it in the Start menu) and run:</p>
+            <div class="code-block">
+              <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">GIT BASH · Windows</span></div>
+              <pre><span class="cmd">git</span> --version
+<span class="out">git version 2.44.0.windows.1</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card blue">
+      <h3><span class="icon">🍎</span> macOS</h3>
+      <p style="margin-bottom:12px;">Open <strong>Terminal</strong> (press <kbd style="background:var(--surface2);border:1px solid var(--border);padding:2px 6px;border-radius:3px;font-family:var(--mono);font-size:11px;">⌘ + Space</kbd>, type "terminal") and run:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">TERMINAL · macOS</span></div>
+        <pre><span class="cmt"># Install via Xcode Command Line Tools (recommended)</span>
+<span class="cmd">xcode-select</span> --install
+
+<span class="cmt"># OR install via Homebrew if you have it</span>
+<span class="cmd">brew</span> install git
+
+<span class="cmt"># Verify</span>
+<span class="cmd">git</span> --version
+<span class="out">git version 2.44.0</span></pre>
+      </div>
+    </div>
+
+    <div class="card green">
+      <h3><span class="icon">🐧</span> Linux (Ubuntu / Debian)</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">TERMINAL · Linux</span></div>
+        <pre><span class="cmd">sudo</span> apt update && <span class="cmd">sudo</span> apt install git -y
+
+<span class="cmt"># Verify</span>
+<span class="cmd">git</span> --version
+<span class="out">git version 2.43.0</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SECTION 4: Configure Git ─── -->
+  <section class="section" id="configure-git">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2>Configure Git with Your Identity</h2>
+    </div>
+
+    <p style="color:#94a3b8; margin-bottom:20px;">Before you can make any commits, Git needs to know who you are. These settings are stored globally on your computer and will be attached to every commit you make.</p>
+
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-body"><strong>Important:</strong> Use the <strong>exact same email address</strong> you registered on GitHub. If they don't match, your commits won't be linked to your profile.</div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">TERMINAL · All Operating Systems</span></div>
+      <pre><span class="cmt"># Set your name (use your real name)</span>
+<span class="cmd">git</span> config --global user.name <span class="str">"John Okafor"</span>
+
+<span class="cmt"># Set your email (MUST match your GitHub email)</span>
+<span class="cmd">git</span> config --global user.email <span class="str">"john.okafor@gmail.com"</span>
+
+<span class="cmt"># Set the default branch name to "main" (modern standard)</span>
+<span class="cmd">git</span> config --global init.defaultBranch main
+
+<span class="cmt"># Make Git output easier to read with colours</span>
+<span class="cmd">git</span> config --global color.ui auto
+
+<span class="cmt"># Verify your configuration</span>
+<span class="cmd">git</span> config --list
+<span class="out">user.name=John Okafor
+user.email=john.okafor@gmail.com
+init.defaultBranch=main
+color.ui=auto</span></pre>
+    </div>
+
+    <div class="card purple">
+      <h3><span class="icon">🔐</span> Set Up GitHub Authentication (Personal Access Token)</h3>
+      <p style="margin-bottom: 12px;">GitHub no longer accepts passwords from the command line. You need a <strong>Personal Access Token (PAT)</strong> instead. Follow these steps:</p>
+      <div class="steps" style="margin-top:12px;">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>Generate a token on GitHub</h4>
+            <p>Go to <strong>GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token</strong></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>Configure the token</h4>
+            <p>Give it a note like <em>"BaseStack Labs"</em>, set expiration to <em>90 days</em>, and check the <strong>repo</strong> scope. Click <strong>Generate token</strong>.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>Copy and save it immediately</h4>
+            <p>GitHub shows the token <strong>only once</strong>. Copy it and save it somewhere safe like a password manager or a private note. Treat it like a password — never share it.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>Use the token when Git asks for your password</h4>
+            <p>The first time you <code>git push</code>, Git will ask for your username and password. Enter your GitHub username, then <strong>paste the token</strong> as the password.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SECTION 5: Create Repo ─── -->
+  <section class="section" id="create-repo">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2>Create Your AWS Labs Repository</h2>
+    </div>
+
+    <p style="color:#94a3b8; margin-bottom:20px;">You'll create one central repository to hold all your BaseStack lab documentation. This keeps everything organised and makes your portfolio easy to navigate.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Create the repository on GitHub</h4>
+          <p>On GitHub.com, click the <strong>+</strong> icon (top right) → <strong>New repository</strong>. Fill in the details:</p>
+          <div class="table-wrap" style="margin-top:10px;">
+            <table>
+              <thead><tr><th>Field</th><th>What to enter</th></tr></thead>
+              <tbody>
+                <tr><td>Repository name</td><td>basestack-aws-labs</td></tr>
+                <tr><td>Description</td><td>AWS Cloud Accelerator lab documentation — BaseStack Cohort 1</td></tr>
+                <tr><td>Visibility</td><td>Public (so employers can find it)</td></tr>
+                <tr><td>Initialize README</td><td>✅ Check this box</td></tr>
+                <tr><td>.gitignore</td><td>None (we'll manage it manually)</td></tr>
+                <tr><td>License</td><td>MIT License</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Click the green <strong>Create repository</strong> button.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Clone the repository to your computer</h4>
+          <p>On your new repo page, click the green <strong>Code</strong> button and copy the HTTPS URL. Then open your terminal:</p>
+          <div class="code-block">
+            <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">TERMINAL</span></div>
+            <pre><span class="cmt"># Navigate to where you want to save your work (e.g. Desktop)</span>
+<span class="cmd">cd</span> ~/Desktop
+
+<span class="cmt"># Clone the repo (replace YOUR-USERNAME with your actual GitHub username)</span>
+<span class="cmd">git</span> clone https://github.com/YOUR-USERNAME/basestack-aws-labs.git
+
+<span class="cmt"># Move into the folder</span>
+<span class="cmd">cd</span> basestack-aws-labs
+
+<span class="cmt"># Confirm you're inside the repo</span>
+<span class="cmd">ls</span>
+<span class="out">README.md    LICENSE</span></pre>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Set up the folder structure for your labs</h4>
+          <div class="code-block">
+            <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">TERMINAL</span></div>
+            <pre><span class="cmt"># Create a folder for each week of the course</span>
+<span class="cmd">mkdir</span> -p Week-01/{Lab1,Lab2,Lab3} \
+           Week-02/{Lab1,Lab2,Lab3} \
+           Week-03/{Lab1,Lab2,Lab3} \
+           Week-04/{Lab1,Lab2,Lab3} \
+           Week-05/{Lab1,Lab2,Lab3} \
+           Week-06/{Lab1,Lab2,Lab3} \
+           Week-07/{Lab1,Lab2,Lab3} \
+           Week-08/{Lab1,Lab2,Lab3} \
+           screenshots assets
+
+<span class="cmt"># Check your structure</span>
+<span class="cmd">ls</span>
+<span class="out">Week-01  Week-02  Week-03  Week-04  Week-05
+Week-06  Week-07  Week-08  screenshots  assets  README.md</span></pre>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Create a .gitkeep file so empty folders are tracked</h4>
+          <div class="code-block">
+            <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">TERMINAL</span></div>
+            <pre><span class="cmt"># Git doesn't track empty folders, so add a placeholder</span>
+<span class="cmd">find</span> . -type d -empty -not -path "./.git/*" -exec <span class="cmd">touch</span> {}/.gitkeep \;</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SECTION 6: Git Workflow ─── -->
+  <section class="section" id="git-workflow">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2>The Core Git Workflow</h2>
+    </div>
+
+    <p style="color:#94a3b8; margin-bottom:20px;">Every time you finish a lab, you'll follow this same 4-step loop to save and publish your work to GitHub. Master this loop and you'll never lose your progress.</p>
+
+    <div class="workflow">
+      <div class="wf-node active">
+        <span class="wf-icon">✏️</span>
+        EDIT FILES
+      </div>
+      <div class="wf-arrow">→</div>
+      <div class="wf-node">
+        <span class="wf-icon">📋</span>
+        git add
+      </div>
+      <div class="wf-arrow">→</div>
+      <div class="wf-node">
+        <span class="wf-icon">📸</span>
+        git commit
+      </div>
+      <div class="wf-arrow">→</div>
+      <div class="wf-node">
+        <span class="wf-icon">☁️</span>
+        git push
+      </div>
+      <div class="wf-arrow">→</div>
+      <div class="wf-node">
+        <span class="wf-icon">🌐</span>
+        LIVE ON GITHUB
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">📋</span> Step 1 — git status (always check first)</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">TERMINAL</span></div>
+        <pre><span class="cmd">git</span> status
+<span class="out">On branch main
+Untracked files:
+  (use "git add &lt;file&gt;..." to include in what will be committed)
+        Week-01/Lab1/README.md
+        screenshots/iam-user.png</span></pre>
+      </div>
+      <p>This shows you what files have changed and what's ready to be saved. Always run this before anything else so you know what you're working with.</p>
+    </div>
+
+    <div class="card blue">
+      <h3><span class="icon">➕</span> Step 2 — git add (stage your changes)</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">TERMINAL</span></div>
+        <pre><span class="cmt"># Add a specific file</span>
+<span class="cmd">git</span> add Week-01/Lab1/README.md
+
+<span class="cmt"># Add all changed files at once (most common)</span>
+<span class="cmd">git</span> add .
+
+<span class="cmt"># Check what's staged</span>
+<span class="cmd">git</span> status
+<span class="out">Changes to be committed:
+  (use "git restore --staged &lt;file&gt;..." to unstage)
+        new file:   Week-01/Lab1/README.md
+        new file:   screenshots/iam-user.png</span></pre>
+      </div>
+      <p>Staging is like putting items in a box before sealing it. You choose exactly what goes into each "snapshot" of your work.</p>
+    </div>
+
+    <div class="card purple">
+      <h3><span class="icon">📸</span> Step 3 — git commit (save a snapshot)</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">TERMINAL</span></div>
+        <pre><span class="cmt"># Commit with a descriptive message</span>
+<span class="cmd">git</span> commit -m <span class="str">"Add Week 1 Lab 1: IAM user creation writeup"</span>
+
+<span class="out">[main 4f3a2b1] Add Week 1 Lab 1: IAM user creation writeup
+ 2 files changed, 45 insertions(+)
+ create mode 100644 Week-01/Lab1/README.md
+ create mode 100644 screenshots/iam-user.png</span></pre>
+      </div>
+
+      <div class="callout tip" style="margin-top:14px;">
+        <span class="callout-icon">✅</span>
+        <div class="callout-body">
+          <strong>Good commit messages follow this pattern:</strong>
+          <br>✅ <code>Add Week 2 Lab 3: VPC subnet configuration with screenshots</code>
+          <br>✅ <code>Fix typo in Week 1 Lab 2 README`</code>
+          <br>❌ <code>done</code> &nbsp;&nbsp; ❌ <code>update</code> &nbsp;&nbsp; ❌ <code>asdfgh</code>
+        </div>
+      </div>
+    </div>
+
+    <div class="card green">
+      <h3><span class="icon">☁️</span> Step 4 — git push (upload to GitHub)</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">TERMINAL</span></div>
+        <pre><span class="cmt"># Push to GitHub (first time, set upstream)</span>
+<span class="cmd">git</span> push -u origin main
+
+<span class="cmt"># Every time after that</span>
+<span class="cmd">git</span> push
+
+<span class="out">Enumerating objects: 5, done.
+Counting objects: 100% (5/5), done.
+Writing objects: 100% (3/3), 980 bytes | 980.00 KiB/s, done.
+To https://github.com/YOUR-USERNAME/basestack-aws-labs.git
+   a1b2c3d..4f3a2b1  main -> main</span></pre>
+      </div>
+      <p>After pushing, open your repo on github.com and you'll see your files live on the internet!</p>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">📥</span> Bonus: git pull (download updates)</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">TERMINAL</span></div>
+        <pre><span class="cmt"># Always pull before you start working (especially if you work on multiple computers)</span>
+<span class="cmd">git</span> pull
+
+<span class="out">Already up to date.</span></pre>
+      </div>
+      <p>If you edit files directly on GitHub.com, always <code>git pull</code> first before working locally — otherwise your histories will diverge.</p>
+    </div>
+  </section>
+
+  <!-- ─── SECTION 7: Lab Documentation ─── -->
+  <section class="section" id="lab-docs">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2>How to Document Your AWS Labs</h2>
+    </div>
+
+    <p style="color:#94a3b8; margin-bottom:20px;">The quality of your documentation is what separates a portfolio that gets noticed from one that gets ignored. Every lab folder should contain a <code>README.md</code> file written in Markdown.</p>
+
+    <div class="card">
+      <h3><span class="icon">📝</span> Lab README Template</h3>
+      <p style="margin-bottom:12px;">Copy this template into every lab's <code>README.md</code> file:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">MARKDOWN · Week-01/Lab1/README.md</span></div>
+        <pre><span class="kw"># Lab Name: IAM User Creation & MFA Setup</span>
+
+<span class="kw">## Overview</span>
+Brief description of what this lab is about and what problem it solves.
+
+<span class="kw">## Learning Objectives</span>
+- Create an IAM user with least-privilege permissions
+- Enable MFA on the root and IAM accounts
+- Understand the difference between root and IAM users
+
+<span class="kw">## AWS Services Used</span>
+- AWS IAM (Identity and Access Management)
+- AWS Console
+
+<span class="kw">## Prerequisites</span>
+- AWS account (free tier)
+- MFA device (Google Authenticator or Authy)
+
+<span class="kw">## Step-by-Step Instructions</span>
+
+<span class="kw">### Step 1: Log in to AWS Console</span>
+1. Go to https://console.aws.amazon.com
+2. Sign in with your root account email
+3. Navigate to IAM service
+
+<span class="kw">### Step 2: Create IAM User</span>
+1. Click **Users** in the left sidebar
+2. Click **Add users**
+3. Enter username: `basestack-admin`
+
+*(continue for each step...)*
+
+<span class="kw">## Screenshots</span>
+![IAM Dashboard](../../screenshots/week01-iam-dashboard.png)
+![User Created](../../screenshots/week01-iam-user-created.png)
+
+<span class="kw">## Key Concepts Learned</span>
+- The root account should NEVER be used for day-to-day operations
+- IAM policies follow the principle of least privilege
+- MFA adds a critical second layer of security
+
+<span class="kw">## Challenges Faced & Solutions</span>
+| Challenge | Solution |
+|-----------|----------|
+| MFA QR code not scanning | Increased screen brightness and tried a different angle |
+| Permission denied error | Attached the correct policy to the IAM user |
+
+<span class="kw">## Cleanup</span>
+To avoid charges, the following resources were deleted after the lab:
+- IAM user `basestack-admin` was disabled (kept for practice)
+
+<span class="kw">---</span>
+*Completed: May 2026 | BaseStack AWS Cloud Accelerator — Cohort 1*</pre>
+      </div>
+    </div>
+
+    <div class="card blue">
+      <h3><span class="icon">🎨</span> Essential Markdown Syntax</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>What you type</th><th>What it looks like</th></tr></thead>
+          <tbody>
+            <tr><td># Heading 1</td><td>Large bold heading</td></tr>
+            <tr><td>## Heading 2</td><td>Section heading</td></tr>
+            <tr><td>**bold text**</td><td><strong>bold text</strong></td></tr>
+            <tr><td>*italic text*</td><td><em>italic text</em></td></tr>
+            <tr><td>`inline code`</td><td>code snippet</td></tr>
+            <tr><td>- item</td><td>• Bullet point</td></tr>
+            <tr><td>1. item</td><td>1. Numbered list</td></tr>
+            <tr><td>[Link](https://url)</td><td>Clickable link</td></tr>
+            <tr><td>![Alt](image.png)</td><td>Embedded image</td></tr>
+            <tr><td>---</td><td>Horizontal divider line</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">📸</span>
+      <div class="callout-body"><strong>Screenshot tip:</strong> Take screenshots at every important step. Rename them descriptively like <code>week01-lab1-iam-user-created.png</code>. Store them in the <code>screenshots/</code> folder and reference them in your lab README. Visual evidence makes your documentation 10× more credible.</div>
+    </div>
+  </section>
+
+  <!-- ─── SECTION 8: Best Practices ─── -->
+  <section class="section" id="best-practices">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <h2>Best Practices for BaseStack Students</h2>
+    </div>
+
+    <div class="grid2">
+      <div class="card green">
+        <h3><span class="icon">✅</span> Do These</h3>
+        <ul style="list-style:none;padding:0;margin-top:8px;">
+          <li style="padding:6px 0;border-bottom:1px solid rgba(30,45,69,0.5);color:#94a3b8;font-size:13.5px;">📌 Commit after <em>every lab</em>, not in bulk at the end of the week</li>
+          <li style="padding:6px 0;border-bottom:1px solid rgba(30,45,69,0.5);color:#94a3b8;font-size:13.5px;">📌 Use descriptive commit messages that explain <em>what</em> and <em>why</em></li>
+          <li style="padding:6px 0;border-bottom:1px solid rgba(30,45,69,0.5);color:#94a3b8;font-size:13.5px;">📌 Write your lab README <em>while doing the lab</em>, not after</li>
+          <li style="padding:6px 0;border-bottom:1px solid rgba(30,45,69,0.5);color:#94a3b8;font-size:13.5px;">📌 Always document the <em>cleanup steps</em> to avoid AWS charges</li>
+          <li style="padding:6px 0;border-bottom:1px solid rgba(30,45,69,0.5);color:#94a3b8;font-size:13.5px;">📌 Update your main README.md with links to every lab</li>
+          <li style="padding:6px 0;color:#94a3b8;font-size:13.5px;">📌 Pin your <code>basestack-aws-labs</code> repo to your GitHub profile</li>
+        </ul>
+      </div>
+      <div class="card red">
+        <h3><span class="icon">❌</span> Never Do These</h3>
+        <ul style="list-style:none;padding:0;margin-top:8px;">
+          <li style="padding:6px 0;border-bottom:1px solid rgba(30,45,69,0.5);color:#94a3b8;font-size:13.5px;">🚫 NEVER commit AWS Access Keys or Secret Keys to GitHub</li>
+          <li style="padding:6px 0;border-bottom:1px solid rgba(30,45,69,0.5);color:#94a3b8;font-size:13.5px;">🚫 Never commit <code>.env</code> files with real credentials</li>
+          <li style="padding:6px 0;border-bottom:1px solid rgba(30,45,69,0.5);color:#94a3b8;font-size:13.5px;">🚫 Don't use <code>git commit -m "update"</code> — it means nothing</li>
+          <li style="padding:6px 0;border-bottom:1px solid rgba(30,45,69,0.5);color:#94a3b8;font-size:13.5px;">🚫 Don't skip the lab documentation — it's your evidence of skill</li>
+          <li style="padding:6px 0;border-bottom:1px solid rgba(30,45,69,0.5);color:#94a3b8;font-size:13.5px;">🚫 Don't work on an old branch when main has been updated</li>
+          <li style="padding:6px 0;color:#94a3b8;font-size:13.5px;">🚫 Don't ignore error messages — document them and how you solved them</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-body">
+        <strong>CRITICAL: Never commit AWS credentials to GitHub.</strong> If you accidentally push an AWS Access Key or Secret Key to a public repo, GitHub's secret scanning will detect it AND AWS will likely disable it within minutes. Bots scrape GitHub for keys 24/7. If this happens, immediately go to IAM → Security credentials and delete the key, then create a new one.
+        <br><br>
+        Add a <code>.gitignore</code> file with the following to protect yourself:
+      </div>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">.gitignore</span></div>
+      <pre><span class="cmt"># AWS credentials — NEVER commit these</span>
+.aws/
+*.pem
+*.ppk
+
+<span class="cmt"># Environment files with secrets</span>
+.env
+.env.local
+.env.production
+
+<span class="cmt"># OS files</span>
+.DS_Store
+Thumbs.db
+
+<span class="cmt"># Editor files</span>
+.vscode/settings.json
+*.swp</pre>
+    </div>
+
+    <div class="card blue">
+      <h3><span class="icon">🔧</span> Useful Git Commands Reference</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td>git status</td><td>Show changed files and staged files</td></tr>
+            <tr><td>git log --oneline</td><td>See your commit history (compact view)</td></tr>
+            <tr><td>git diff</td><td>Show exactly what lines changed</td></tr>
+            <tr><td>git restore &lt;file&gt;</td><td>Undo unsaved changes to a file</td></tr>
+            <tr><td>git stash</td><td>Temporarily set aside work-in-progress</td></tr>
+            <tr><td>git stash pop</td><td>Restore stashed work</td></tr>
+            <tr><td>git branch</td><td>List all branches</td></tr>
+            <tr><td>git checkout -b &lt;name&gt;</td><td>Create and switch to a new branch</td></tr>
+            <tr><td>git remote -v</td><td>Show where your repo is linked on GitHub</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SECTION 9: Final Checklist ─── -->
+  <section class="section" id="checklist">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <h2>BaseStack Student GitHub Checklist</h2>
+    </div>
+
+    <p style="color:#94a3b8; margin-bottom:20px;">Use this checklist to confirm you're fully set up and ready to document your AWS lab journey.</p>
+
+    <div class="card">
+      <h3><span class="icon">🏁</span> Setup Checklist</h3>
+      <ul class="checklist">
+        <li><div class="check-box">✓</div> GitHub account created with a professional username</li>
+        <li><div class="check-box">✓</div> GitHub email verified</li>
+        <li><div class="check-box">✓</div> Profile photo, real name, and bio added to GitHub profile</li>
+        <li><div class="check-box">✓</div> Git installed and version confirmed (<code>git --version</code>)</li>
+        <li><div class="check-box">✓</div> Git configured with name and email (<code>git config --list</code>)</li>
+        <li><div class="check-box">✓</div> Personal Access Token (PAT) created and saved</li>
+        <li><div class="check-box">✓</div> <code>basestack-aws-labs</code> repository created on GitHub</li>
+        <li><div class="check-box">✓</div> Repository cloned to your local computer</li>
+        <li><div class="check-box">✓</div> Weekly folder structure (Week-01 through Week-08) created</li>
+        <li><div class="check-box">✓</div> <code>.gitignore</code> file added to protect credentials</li>
+        <li><div class="check-box">✓</div> First <code>git add → commit → push</code> successfully completed</li>
+        <li><div class="check-box">✓</div> <code>basestack-aws-labs</code> repo pinned to your GitHub profile</li>
+      </ul>
+    </div>
+
+    <div class="callout info">
+      <span class="callout-icon">🚀</span>
+      <div class="callout-body">
+        <strong>You're ready!</strong> From this point on, after every lab you complete, your workflow is: write the documentation → <code>git add .</code> → <code>git commit -m "meaningful message"</code> → <code>git push</code>. By the end of 8 weeks, you'll have a complete AWS portfolio on GitHub that proves your cloud skills with real evidence.
+      </div>
+    </div>
+
+    <div class="card purple">
+      <h3><span class="icon">🎓</span> What Your Portfolio Will Look Like After 8 Weeks</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">YOUR REPOSITORY STRUCTURE</span></div>
+        <pre><span class="str">basestack-aws-labs/</span>
+├── <span class="kw">README.md</span>              ← Master index with links to all labs
+├── <span class="kw">.gitignore</span>
+├── <span class="out">Week-01/</span>
+│   ├── Lab1/README.md     ← IAM User Creation
+│   ├── Lab2/README.md     ← MFA Setup
+│   └── Lab3/README.md     ← AWS CLI Configuration
+├── <span class="out">Week-02/</span>
+│   ├── Lab1/README.md     ← IAM Roles & Policies
+│   └── Lab2/README.md     ← CloudTrail Setup
+├── <span class="out">Week-03/</span>
+│   └── Lab1/README.md     ← VPC Creation
+├── <span class="out">Week-04/</span>
+│   └── Lab1/README.md     ← EC2 Instance Launch
+├── <span class="cmt">...Week-05 through Week-08...</span>
+└── <span class="out">screenshots/</span>           ← All lab evidence screenshots</pre>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer class="footer">
+  <p>🐙 <span>BaseStack</span> AWS Cloud Accelerator · GitHub Setup Guide · Cohort 1 · 2026</p>
+  <p style="margin-top:6px; font-size:11px;">Built for BaseStack students | Questions? Reach out to your instructor on the LMS platform</p>
+</footer>
+
+</body>
+</html>
